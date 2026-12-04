@@ -459,6 +459,11 @@ final class CoverFlowBarView: NSView {
         layoutSubtreeIfNeeded()
         updateCoverLayers(force: true)
         refreshDisplayText(force: true)
+        // Turning the blur back on has to rebuild the panel backdrop.
+        if settings.infoBlur, infoBackdrop == nil, !settings.hideInfoPanel,
+           let playlist, selectedIndex < playlist.tracks.count {
+            refreshInfoBackdrop(for: playlist.tracks[selectedIndex], index: selectedIndex)
+        }
         needsDisplay = true
     }
 
@@ -483,7 +488,14 @@ final class CoverFlowBarView: NSView {
         let radius = CGFloat(settings.infoCorner)
         let glassPath = NSBezierPath(roundedRect: infoRect, xRadius: radius, yRadius: radius)
 
-        if let backdrop = infoBackdrop {
+        if !settings.infoBlur {
+            // Solid black panel: same rounded shape, no blurred artwork.
+            NSGraphicsContext.saveGraphicsState()
+            glassPath.addClip()
+            NSColor.black.setFill()
+            infoRect.fill()
+            NSGraphicsContext.restoreGraphicsState()
+        } else if let backdrop = infoBackdrop {
             NSGraphicsContext.saveGraphicsState()
             glassPath.addClip()
             backdrop.draw(in: infoRect, from: .zero, operation: .sourceOver, fraction: 0.9)
@@ -887,6 +899,11 @@ final class CoverFlowBarView: NSView {
 
     private func refreshInfoBackdrop(for track: Track, index: Int) {
         infoBackdropTrackID = track.id
+        guard settings.infoBlur else {
+            infoBackdrop = nil
+            needsDisplay = true
+            return
+        }
         if let cached = ImageStore.shared.cached(track) {
             setBackdrop(from: cached, trackID: track.id, index: index)
         } else {
@@ -901,6 +918,7 @@ final class CoverFlowBarView: NSView {
     }
 
     private func setBackdrop(from image: NSImage, trackID: String, index: Int) {
+        guard settings.infoBlur else { return }
         guard infoBackdropTrackID == trackID, selectedIndex == index,
               let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
         let ci = CIImage(cgImage: cg)

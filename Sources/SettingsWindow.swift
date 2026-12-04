@@ -78,6 +78,7 @@ final class SettingsWindowController: NSWindowController {
     private var evenSpacingToggle: NSButton!
     private var flatCoversToggle: NSButton!
     private var keepAwakeToggle: NSButton!
+    private var infoBlurToggle: NSButton!
     private var hideInfoToggle: NSButton!
     private var equalSideToggle: NSButton!
     private var lyricsToggle: NSButton!
@@ -244,6 +245,10 @@ final class SettingsWindowController: NSWindowController {
         })
         for row in rows.suffix(4) { stack.addArrangedSubview(row) }
 
+        infoBlurToggle = checkbox("信息栏高斯模糊（关闭后为纯黑底）", settings.infoBlur,
+                                  action: #selector(toggleInfoBlur(_:)))
+        stack.addArrangedSubview(infoBlurToggle)
+
         // MARK: 行为
         stack.addArrangedSubview(spacer(12))
         stack.addArrangedSubview(header("行为"))
@@ -315,6 +320,7 @@ final class SettingsWindowController: NSWindowController {
         keepCoverToggle?.state = settings.keepCoverWithLyrics ? .on : .off
         autoFitToggle?.state = settings.autoFitLyricFont ? .on : .off
         keepAwakeToggle?.state = settings.keepAwake ? .on : .off
+        infoBlurToggle?.state = settings.infoBlur ? .on : .off
     }
 
     @objc private func toggleUniform(_ sender: NSButton) {
@@ -339,6 +345,10 @@ final class SettingsWindowController: NSWindowController {
 
     @objc private func toggleFlatCovers(_ sender: NSButton) {
         SettingsStore.shared.values.flatCovers = sender.state == .on
+    }
+
+    @objc private func toggleInfoBlur(_ sender: NSButton) {
+        SettingsStore.shared.values.infoBlur = sender.state == .on
     }
 
     @objc private func toggleKeepAwake(_ sender: NSButton) {

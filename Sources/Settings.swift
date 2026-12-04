@@ -24,6 +24,7 @@ struct FlowSettings {
     var flatCovers: Bool = false        // same size, no 3D tilt
     var hideInfoPanel: Bool = false     // covers fill the whole bar
     var equalSideSize: Bool = false     // side sleeves keep one size
+    var infoBlur: Bool = true           // frosted-glass panel; off = solid black
 
     static let sideCoverRange: ClosedRange<Double> = 16...30
     static let tiltRange: ClosedRange<Double> = 0...85
@@ -80,7 +81,8 @@ final class SettingsStore {
             "evenSpacing": values.evenSpacing,
             "flatCovers": values.flatCovers,
             "hideInfoPanel": values.hideInfoPanel,
-            "equalSideSize": values.equalSideSize
+            "equalSideSize": values.equalSideSize,
+            "infoBlur": values.infoBlur
         ]
         UserDefaults.standard.set(dict, forKey: Self.key)
     }
@@ -109,6 +111,7 @@ final class SettingsStore {
         if let v = dict["flatCovers"] as? Bool { settings.flatCovers = v }
         if let v = dict["hideInfoPanel"] as? Bool { settings.hideInfoPanel = v }
         if let v = dict["equalSideSize"] as? Bool { settings.equalSideSize = v }
+        if let v = dict["infoBlur"] as? Bool { settings.infoBlur = v }
         return settings
     }
 }
